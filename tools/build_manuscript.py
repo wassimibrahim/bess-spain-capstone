@@ -45,16 +45,68 @@ figure img { width: 88%; max-width: 14.2cm; }
 figcaption { font-size: 8.8pt; color: #333; text-align: left; margin-top: 3pt; }
 .abstract { background: #f4f4f1; padding: 8pt 10pt; border-left: 2pt solid #2a78d6; }
 .refs { font-size: 9pt; text-align: left; white-space: pre-line; }
+.cover { break-after: page; padding-top: 38mm; }
+.cover h1 { font-size: 24pt; line-height: 1.18; margin: 10pt 0 12pt; }
+.ckicker { font-size: 10pt; color: #555; letter-spacing: .02em; text-align: left; border-bottom: 0.6pt solid #999; padding-bottom: 6pt; }
+.ctype { font-size: 12pt; color: #2a78d6; font-weight: 600; text-align: left; margin-bottom: 26pt; }
+table.cmeta { font-size: 10.4pt; break-inside: avoid; }
+table.cmeta th { width: 30%; border: none; border-bottom: 0.3pt solid #ccc; font-weight: 600; color: #333; vertical-align: top; padding: 6pt 5pt; }
+table.cmeta td { border-bottom: 0.3pt solid #ccc; padding: 6pt 5pt; word-break: break-all; }
+table.cmeta tr:first-child th, table.cmeta tr:first-child td { border-top: 1pt solid #111; }
+table.cmeta tr:last-child th, table.cmeta tr:last-child td { border-bottom: 1pt solid #111; }
+a { color: #1d5fae; text-decoration: none; }
 """
+# fonts: embedded from a local @fontsource folder when FONT_DIR is set (offline builds), otherwise Google Fonts
+FONTS = ""
+FD = os.environ.get("FONT_DIR")
+if FD:
+    for w in (400, 600, 700):
+        for st in ("normal", "italic"):
+            f = os.path.join(FD, f"source-serif-4-latin-{w}-{st}.woff2")
+            if os.path.exists(f):
+                FONTS += "@font-face{font-family:'Source Serif 4';font-style:%s;font-weight:%d;src:url(data:font/woff2;base64,%s) format('woff2');}\n" % (st, w, base64.b64encode(open(f, "rb").read()).decode())
 head = title.lstrip("# ").strip()
-first_p_end = html_body.index("</p>") + 4
-author = html_body[:first_p_end].replace("<p>", '<p class="author">', 1)
-rest = html_body[first_p_end:]
+rest = html_body
+
+# ---- cover page: name, title, project type, class, word count, link to the code ----
+COVER = {
+    "name": "Wassim Ibrahim",
+    "type": "Type A: free application",
+    "class": "MiF AG-2",
+    "course": "AI for Finance · Prof. Josep Gisbert · Master in Finance, IE Business School",
+    "date": "December 2026",
+    "github": "https://github.com/wassimibrahim/bess-spain-capstone",
+    "colab": "https://colab.research.google.com/github/wassimibrahim/bess-spain-capstone/blob/main/notebooks/capstone_bess_spain.ipynb",
+}
+def count_words(md):
+    """words of sections 1-4 (headings and text), excluding abstract, figures, tables, captions, references and annexes"""
+    a, b = md.index("\n## 1."), md.index("\n## References")
+    keep = [l for l in md[a:b].split("\n") if not (l.startswith("|") or l.startswith("![") or l.startswith("**Table"))]
+    return len(re.findall(r"\S+", re.sub(r"[*`_#]", "", " ".join(keep))))
+raw = open(os.path.join(ROOT, "manuscript", NAME + ".md")).read()
+n_words = count_words(raw)
+ab = raw[raw.index("## Abstract"):raw.index("\n## 1.")].split("\n", 1)[1]
+n_abs = len(ab.split())
+eu = lambda n: f"{n:,}".replace(",", ".")
+cover = f"""<section class="cover">
+<p class="ckicker">{COVER['course']}</p>
+<h1>{head}</h1>
+<p class="ctype">Capstone project · {COVER['type']}</p>
+<table class="cmeta">
+<tr><th>Student</th><td><b>{COVER['name']}</b></td></tr>
+<tr><th>Class</th><td>{COVER['class']}</td></tr>
+<tr><th>Word count</th><td>{eu(n_words)} words in sections 1 to 4, excluding the abstract ({n_abs} words), figures, tables, references and annex</td></tr>
+<tr><th>Code (GitHub)</th><td><a href="{COVER['github']}">{COVER['github']}</a></td></tr>
+<tr><th>Code (Colab)</th><td><a href="{COVER['colab']}">{COVER['colab']}</a></td></tr>
+<tr><th>Date</th><td>{COVER['date']}</td></tr>
+<tr><th>Generative AI</th><td>Used as a coding and drafting assistant; disclosed in Annex A</td></tr>
+</table>
+</section>"""
 # abstract box
 rest = re.sub(r"(<h2>Abstract</h2>\s*<p>)(.*?)(</p>)", r'<h2>Abstract</h2><p class="abstract">\2</p>', rest, count=1, flags=re.S)
 html = f"""<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
-<style>{css}</style></head><body><h1>{head}</h1>{author}{rest}</body></html>"""
+<style>{FONTS}{css}</style></head><body>{cover}{rest}</body></html>"""
 out_html = os.path.join(ROOT, "manuscript", NAME + ".html")
 open(out_html, "w").write(html)
 from playwright.sync_api import sync_playwright

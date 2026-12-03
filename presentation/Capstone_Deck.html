@@ -62,7 +62,14 @@ svg text{font-family:var(--f-mono);}
 .spread{display:flex;flex-direction:column;gap:6px;}
 .spread .v{font-family:var(--f-display);font-size:84px;font-weight:800;line-height:1;color:var(--sun);font-variant-numeric:tabular-nums;}
 .spread .k{font-size:24px;color:var(--mute);max-width:420px;line-height:1.35;}
-.byline{font-size:26px;color:var(--mute);}
+.byline{font-size:30px;color:var(--mute);margin-top:-18px;}
+.subt{font-size:28px;line-height:1.35;color:var(--mute);max-width:1400px;margin-top:-18px;}
+#s1h{font-size:96px;}
+.s1-grid{grid-template-columns:1fr 640px!important;gap:56px!important;}
+.s1-grid .lede{font-size:30px;}
+.s1-grid .year{font-size:120px;}
+.s1-grid .spread .v{font-size:70px;}
+.s1-grid .yearbox{gap:22px;}
 .byline b{color:var(--ink);font-weight:600;}
 .chartcard{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:28px 28px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
 .chartcard .cap{font-size:22px;color:var(--mute);display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;}
@@ -176,16 +183,17 @@ svg text{font-family:var(--f-mono);}
 
 <!-- 1 · PROBLEM -->
 <section class="slide" data-clock="12:00" data-note="Spain has so much solar that midday power is often free, and sometimes negative, while the evening peak still costs over a hundred euros. A battery can buy at noon and sell at eight. My question: how much is that battery worth, and can machine learning make it earn more? (0:20)">
-  <p class="eyebrow" data-in>AI for Finance · Capstone · Spanish day-ahead market</p>
-  <h1 data-in style="--d:120ms">What is a grid battery worth in Spain?</h1>
+  <p class="eyebrow" data-in>AI for Finance · Capstone project · MiF AG-2</p>
+  <h1 id="s1h" data-in style="--d:120ms">What is a grid battery worth in Spain?</h1>
+  <p class="subt" data-in style="--d:200ms">What Is a Grid Battery Worth? Forecast-Driven Arbitrage, Reinforcement Learning and Valuation in the Spanish Day-Ahead Market</p>
+  <p class="byline" data-in style="--d:260ms"><b>Wassim Ibrahim</b> · MiF AG-2 · IE Business School · December 2026</p>
   <div class="s1-grid">
     <div class="s1-left">
       <div class="yearbox" data-in style="--d:260ms">
         <div class="year" id="y1">2019</div>
         <div class="spread"><div class="v" id="sp1">€13</div><div class="k">between the cheapest and the dearest hour of the average day</div></div>
       </div>
-      <p class="lede" data-in style="--d:380ms">Solar now empties the middle of the day and leaves the evening peak standing. A 1&nbsp;MW / 2&nbsp;MWh battery earns that spread, if it knows tomorrow's prices in time.</p>
-      <p class="byline" data-in style="--d:480ms"><b>Wassim Ibrahim</b> · IE Master in Finance · December 2026</p>
+      <p class="lede" data-in style="--d:380ms">Solar empties the middle of the day and leaves the evening peak standing. A 1&nbsp;MW / 2&nbsp;MWh battery earns that spread, if it knows tomorrow's prices in time.</p>
     </div>
     <div class="chartcard" data-in style="--d:300ms">
       <div class="cap"><span>Average price by hour of day, €/MWh</span><span class="mono" id="y1b">2019</span></div>
